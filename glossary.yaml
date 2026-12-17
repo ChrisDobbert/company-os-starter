@@ -1,0 +1,20 @@
+# Layer 2: Semantic layer (terms and relations)
+# SAMPLE: supplier invoice approval. Replace with your own entities.
+entities:
+  supplier:
+    definition: A company we buy from, with a record in the ERP.
+    id_format: "SUP-###"
+  purchase_order:
+    definition: An order we placed with one supplier, with agreed unit prices.
+    id_format: "PO-####"
+  invoice:
+    definition: A supplier's request for payment against one purchase order.
+    id_format: "INV-####"
+  approved_invoice:
+    definition: >
+      An invoice that matches its purchase order within tolerance and has the
+      sign-off required in decision-rights.yaml.
+relations:
+  - purchase_order belongs_to supplier   # exactly one supplier per PO
+  - invoice references purchase_order    # one PO per invoice; no PO, no payment
+  - invoice belongs_to supplier

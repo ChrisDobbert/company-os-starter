@@ -1,0 +1,20 @@
+# Layer 2: Semantic layer (metrics)
+# One formula per metric. If two agents can compute it differently, it isn't defined yet.
+metrics:
+  price_variance_pct:
+    formula: "(invoice_total - po_total) / po_total * 100"
+    unit: percent
+    source: [erp.purchase_order, erp.invoice]
+  on_time_payment_rate:
+    formula: "invoices_paid_by_due_date / invoices_due"
+    window: month
+    source: [erp.invoice, bank.payment]
+  invoices_paid_without_po:
+    formula: "count(invoice where status = paid and po_id is null)"
+    target: 0
+    source: [erp.invoice]
+  # Example for the layer-2 test (two agents, one number):
+  active_customer:
+    formula: "count(customer with a paid invoice in the last 90 days)"
+    source: [billing]    # billing wins over CRM, see systems.yaml
+# Test: ask two agents "what is price_variance_pct for INV-2041?" Both must return 4.1.

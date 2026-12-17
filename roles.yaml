@@ -1,0 +1,25 @@
+# Layer 8: Roles
+# An org chart for agents. Every task has exactly one owner.
+# SAMPLE: replace with your roles.
+humans:
+  ap_clerk:      {name: "<fill in>"}
+  finance_lead:  {name: "<fill in>"}
+agents:
+  invoice-agent:
+    job: "Read invoices, match POs, draft approval requests, log decisions."
+    owner: ap_clerk                  # the human accountable for this agent
+handoffs:
+  - from: invoice-agent
+    to: ap_clerk
+    when: "draft ready, total <= 1000 and variance <= 2"
+  - from: invoice-agent
+    to: finance_lead
+    when: "total > 1000 or variance > 2"
+  - from: any
+    to: ap_clerk
+    when: "any stop condition in processes/invoice-approval.md"
+tasks:
+  approve_invoice: ap_clerk
+  query_supplier: finance_lead
+  correct_pim_record: pim_owner
+# Test: list every task. Each has one owner. A task with zero or two owners fails.

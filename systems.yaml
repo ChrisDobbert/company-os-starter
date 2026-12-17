@@ -1,0 +1,26 @@
+# Layer 3: Source of truth
+# Which system owns which entity, and who wins when two disagree.
+# SAMPLE: replace with your own systems.
+systems:
+  erp:     {role: "purchase orders, supplier master, agreed prices, invoices"}
+  pim:     {role: "product descriptions, specs, images"}
+  mailbox: {role: "inbound invoice documents (AP inbox)"}
+  bank:    {role: "payment status"}
+owners:
+  purchase_order:      erp
+  supplier_master:     erp
+  agreed_unit_price:   erp
+  product_description: pim
+  invoice_document:    mailbox
+  payment_status:      bank
+precedence:
+  - field: unit_price
+    when_conflict: [erp, pim]       # first entry wins
+    resolution: "erp wins; flag the pim record for correction"
+  - field: product_description
+    when_conflict: [pim, erp]
+    resolution: "pim wins"
+  - field: active_customer
+    when_conflict: [billing, crm]
+    resolution: "billing wins"
+# Test: ERP says unit price 12.00, PIM says 12.40. The agent applies erp, logs why, flags the PIM. No human needed.
